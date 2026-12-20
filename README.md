@@ -31,48 +31,72 @@ The project analyses statistical associations and does not make causal claims.
 
 ## Data Sources
 
-### City of Zurich Open Data
+### City of Zurich – Traffic Counts
 
-Automatic bicycle and pedestrian traffic counts.
+Bicycle and pedestrian traffic counts were retrieved
+programmatically from the City of Zurich's open data portal
+using Python.
 
-Relevant information includes:
+The original observations are recorded at 15-minute intervals
+and contain directional traffic counts, timestamps, station
+identifiers and geographical coordinates.
 
-- timestamps
-- counting stations
-- bicycle counts
-- pedestrian counts
-- station coordinates
-- station metadata
+| Year | Observations | Counting stations |
+|---|---:|---:|
+| 2024 | 918,210 | 27 |
+| 2025 | 828,507 | 28 |
+| Total | 1,746,717 | 29 unique stations |
 
-The original mobility observations are recorded at 15-minute intervals and will be aggregated to hourly observations.
+Source: [City of Zurich – Automatic bicycle and pedestrian counts](https://data.stadt-zuerich.ch/dataset/ted_taz_verkehrszaehlungen_werte_fussgaenger_velo)
+
+### City of Zurich – Counting Station Metadata
+
+Additional station metadata were obtained from the
+geographical data portal of the City of Zurich.
+
+The dataset contains station names, geographical locations,
+validity periods and station-specific correction factors.
+
+All 29 observed counting stations were successfully matched
+to the official metadata using their station identifiers.
+
+Source: [City of Zurich – Counting station locations](https://data.stadt-zuerich.ch/dataset/geo_standorte_der_automatischen_fuss__und_velozaehlungen)
 
 ### Open-Meteo Historical Weather API
 
-Hourly historical weather information for Zurich.
+Historical weather data were retrieved through the
+Open-Meteo API using Python.
 
-Main weather variables:
+| Weather variable | Unit |
+|---|---|
+| Air temperature at 2 metres | °C |
+| Precipitation | mm |
+| Wind speed at 10 metres | km/h |
 
-- temperature
-- precipitation
-- wind speed
+The weather dataset contains 17,568 hourly observations,
+including an additional buffer day for time zone conversion.
 
-## Planned Data Pipeline
+A common reference location in Zurich is used for all
+counting stations.
 
-1. Retrieve mobility and weather data programmatically
-2. Validate data structure and completeness
-3. Clean and prepare both data sources
-4. Aggregate 15-minute mobility observations to hourly values
-5. Align timestamps and time zones
-6. Integrate mobility and weather data
-7. Document unmatched and lost observations
-8. Store prepared data in SQLite
-9. Execute SQL queries from Python
-10. Perform exploratory data analysis
-11. Conduct correlation analysis
-12. Estimate regression models
-13. Compare cycling and walking
-14. Evaluate model performance
-15. Interpret results and limitations
+Source: [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api)
+
+## Data Pipeline
+
+The analysis is organised into four Jupyter notebooks.
+
+| Notebook | Main tasks | Status |
+|---|---|---|
+| 01_data_collection.ipynb | Data retrieval, initial validation and station metadata matching | Completed |
+| 02_data_preparation.ipynb | Data cleaning, hourly aggregation, integration and database storage | Planned |
+| 03_eda.ipynb | Descriptive statistics, visualisations and correlation analysis | Planned |
+| 04_modelling.ipynb | Regression modelling, model evaluation and interpretation | Planned |
+
+The prepared data will be stored in a SQLite database.
+SQL queries will be executed from Python.
+
+Changes in the number of observations during data preparation
+and integration will be documented to ensure transparency.
 
 ## Analytical Approach
 
@@ -103,19 +127,35 @@ A chronological validation approach is planned, using earlier observations for m
 
 ## Data Quality
 
-The project will explicitly examine:
+Initial quality checks were conducted during data collection.
 
-- missing values
-- incomplete counting intervals
-- duplicate observations
-- counting-station coverage
-- timestamp consistency
-- daylight-saving-time transitions
-- station validity periods
-- documented correction factors
-- observations lost during data integration
+| Quality indicator | Result |
+|---|---|
+| Unique counting stations | 29 |
+| Successfully matched station IDs | 29 of 29 |
+| Missing station coordinates | 0 |
+| Station IDs with inconsistent coordinates | 0 |
+| Missing correction factors | 0 |
+| Station-year combinations outside validity periods | 0 |
+| Missing hourly weather timestamps | 0 |
+| Duplicate weather timestamps | 0 |
+| Missing weather measurements | 0 |
 
-Missing observations will not automatically be interpreted as zero traffic.
+The initial assessment identified differences in measurement
+coverage between counting stations.
+
+Two pedestrian stations showed annual coverage above 99%
+in both years. The third station, Dammweg, showed considerably
+lower coverage, particularly in 2025.
+
+Repeated local timestamps were identified during the autumn
+daylight saving time transitions.
+
+These findings will be considered during data preparation
+and model specification.
+
+Missing measurements will not automatically be interpreted
+as zero traffic.
 
 ## Repository Structure
 
@@ -141,23 +181,71 @@ weather-active-mobility-zurich/
 
 ## Reproducibility
 
-Development environment:
+### Development Environment
 
 - Python 3.14.2
 - GitHub Codespaces
+- Visual Studio Code
 - Jupyter Notebook
 
-Python dependencies and their versions are defined in `requirements.txt`.
+Python dependencies and their versions are specified in
+`requirements.txt`.
 
-Install the required packages using:
+### Installation
+
+Open the repository in GitHub Codespaces and install the
+required packages from the project root.
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Raw and processed datasets are excluded from the public GitHub repository.
+Verify the installation.
 
-The notebooks will document the steps required to retrieve, prepare and reproduce the analytical dataset.
+```bash
+python -m pip check
+```
+
+### Data Collection
+
+Traffic counts and historical weather data are retrieved
+programmatically in `01_data_collection.ipynb`.
+
+The additional counting station metadata must be provided
+manually.
+
+1. Open the [City of Zurich geographical data portal](https://www.stadt-zuerich.ch/geodaten/download/Standorte_der_automatischen_Fuss__und_Velozaehlungen?format=10008).
+2. Select the complete dataset and CSV format.
+3. Download the ZIP archive without extracting it.
+4. Place the archive in `data/raw/`.
+
+The original archive used in this project was downloaded
+on 20 December 2026 and is named:
+
+`station_metadata_2026-12-20.zip`
+
+For exact reproduction, use the archived version included
+in the project submission materials. Updated downloads may
+differ from the original dataset and require an adjustment
+of the filename in the notebook.
+
+### Notebook Execution
+
+Select the Python kernel and execute the notebook cells
+in their original order, starting with
+`01_data_collection.ipynb`.
+
+The notebooks are designed to follow the numerical order
+of the data pipeline.
+
+### Data Storage
+
+Raw and processed datasets are excluded from the public
+GitHub repository.
+
+Original datasets are preserved separately from processed
+data. The datasets used for the final analysis will be
+included in the Moodle submission materials.
 
 ## AI Usage
 
@@ -179,11 +267,24 @@ The documentation includes:
 
 ## Current Status
 
-Project concept completed.
+### Completed
 
-Current implementation phase:
+- Project concept and research question
+- Repository and Python environment setup
+- Collection of traffic and weather data
+- Retrieval of counting station metadata
+- Initial data quality assessment
+- Validation of station identifiers and geographical coordinates
 
-**Data collection and feasibility validation**
+### Next Steps
+
+- Data cleaning and hourly aggregation
+- Integration of traffic and weather data
+- Database implementation and SQL queries
+- Exploratory data analysis
+- Statistical analysis and regression modelling
+- Model evaluation and interpretation
+- Final presentation and project documentation
 
 ## Disclaimer
 
