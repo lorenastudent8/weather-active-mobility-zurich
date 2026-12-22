@@ -33,24 +33,26 @@ AI-generated content is not accepted without review. All important analytical de
 | Station metadata | ChatGPT | Retrieve geographical information and validate station identifiers | Suggested accessing the geographical data service and matching station metadata with traffic counts | We downloaded the official metadata manually and verified that all 29 observed stations were matched successfully | Supported the preparation of geographical analysis and data integration | The suggested WFS request failed due to a connection timeout. We used the official downloadable ZIP archive instead |
 | Weather data collection | ChatGPT | Retrieve historical weather data through the Open-Meteo API | Assisted with API parameters, data retrieval and validation checks | We verified measurement units, timestamps, missing values and the expected 17,568 hourly observations | Helped automate data retrieval and document the API request | Time zone differences and the definition of hourly precipitation required additional consideration before data integration |
 | Data collection | Copilot SDK in VS Code | Support in implementing a reproducible download and validation workflow | Created `src/data_collection.py` for Zurich mobility and Open-Meteo weather downloads, CSV combination and basic quality checks | Download URLs, data columns, files and validation results were checked manually against the source data | Reduced setup time and enabled a repeatable collection workflow | Downloaded data and source updates require continued manual and automated verification |
+| Data preparation | ChatGPT | Prepare and clean traffic measurements | Assisted with Python code for handling missing values, directional counts and daylight saving time | We compared the calculated traffic counts with the original measurements and checked the number of excluded observations | Helped structure the cleaning process | Missing values required station-specific interpretation because counting stations differ in their measurement configuration |
+| Data integration | ChatGPT | Combine traffic, weather and station data | Suggested hourly aggregation, timestamp alignment and pandas merge operations | We verified matching rates, observation counts and total passages before and after integration | Supported consistent integration of the three datasets | The definition of hourly precipitation required a separate timestamp adjustment |
+| Database implementation | ChatGPT | Create a relational SQLite database and execute SQL queries from Python | Assisted with table design, primary and foreign keys, data insertion and SQL queries | We checked the database in SQLiteStudio and compared SQL results with pandas calculations | Helped identify inconsistencies and verify database integrity | Correct SQL results alone could not establish the reliability of the underlying measurements |
+| Extended data quality assessment | ChatGPT | Investigate unusual traffic counts and review station selection | Suggested examining zero counts, consecutive unusual days and revised station coverage | We examined the original 15-minute measurements and compared the initial and revised samples | Helped identify potentially unreliable measurement periods | The initial coverage criterion alone was insufficient to identify unusual measurement patterns |
+| Code review and data export | ChatGPT | Simplify notebook code and validate exported datasets | Assisted with reducing repetitive code, revising explanations and implementing Parquet export checks | We restarted the kernel, executed all 43 code cells and verified the exported values and data types | Improved readability and reproducibility | Code changes required a complete test run to verify that the results remained consistent |
 
 ---
 
 ## Planned Future AI Use
 
-AI may also be used for support in:
+For the remaining project phases, we may use AI to support:
 
-- debugging Python code
-- reviewing data preparation steps
-- checking SQL queries
-- reviewing visualisations
-- discussing statistical modelling choices
-- reviewing regression diagnostics
-- checking interpretations
-- improving presentation structure
-- reviewing final conclusions
+- exploratory data analysis and visualisation
+- correlation analysis and statistical testing
+- regression modelling and model evaluation
+- interpretation of results and limitations
+- preparation of the final presentation and video
 
-All AI-assisted outputs will be critically reviewed before they are included in the final project.
+We will review the generated suggestions and compare them
+with our own calculations and the methods covered in the module.
 
 ---
 
@@ -97,3 +99,31 @@ AI-generated code is as important as checking whether the
 code runs successfully. Understanding the measurement
 process and the structure of the data remains essential
 for making appropriate analytical decisions.
+
+### Reflection on Data Preparation and Integration
+
+During data preparation, ChatGPT supported us with Python
+and SQL code, particularly when combining datasets with
+different temporal resolutions.
+
+One important finding emerged when we compared annual
+traffic volumes using SQL. Although the pedestrian station
+at Limmatquai initially met our 95% coverage requirement,
+it recorded zero passages in 98.56% of observed hours
+in 2025.
+
+We checked the original measurements and found that these
+unusual values were already present in the source data.
+This led us to reconsider our initial station selection.
+
+After the additional quality assessment, the number of
+selected stations decreased from 18 to 16. The resulting
+sample contains only one pedestrian counting station,
+which limits the geographical interpretation of our results.
+
+This experience showed us that a high percentage of
+available measurements does not necessarily indicate
+reliable data. AI helped us develop additional checks,
+but we had to assess the findings in the context of our
+research question and discuss the consequences of excluding
+individual stations.
