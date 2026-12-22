@@ -83,20 +83,52 @@ Source: [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/histo
 
 ## Data Pipeline
 
-The analysis is organised into four Jupyter notebooks.
+The project is organised into four Jupyter notebooks.
 
 | Notebook | Main tasks | Status |
 |---|---|---|
-| 01_data_collection.ipynb | Data retrieval, initial validation and station metadata matching | Completed |
-| 02_data_preparation.ipynb | Data cleaning, hourly aggregation, integration and database storage | Planned |
+| 01_data_collection.ipynb | Data retrieval and initial quality assessment | Completed |
+| 02_data_preparation.ipynb | Data cleaning, aggregation, integration, SQLite database and data export | Completed |
 | 03_eda.ipynb | Descriptive statistics, visualisations and correlation analysis | Planned |
 | 04_modelling.ipynb | Regression modelling, model evaluation and interpretation | Planned |
 
-The prepared data will be stored in a SQLite database.
-SQL queries will be executed from Python.
+### Data Preparation and Integration
 
-Changes in the number of observations during data preparation
-and integration will be documented to ensure transparency.
+We aggregated the original 15-minute traffic counts to hourly
+observations and combined them with weather data and station
+metadata.
+
+| Processing stage | Observations |
+|---|---:|
+| Original traffic measurements | 1,746,717 |
+| After daylight saving time adjustment | 1,746,333 |
+| After removing incomplete hours | 1,746,252 |
+| After hourly aggregation | 436,563 |
+| After weather integration | 436,563 |
+| After station metadata integration | 436,563 |
+| Initial analytical sample | 314,910 |
+| Final analytical sample | 280,118 |
+
+Both data integrations achieved a matching rate of 100%.
+No traffic observations were lost during the joins.
+
+### Relational Database
+
+The prepared data are stored in a SQLite database.
+
+Database location: `database/active_mobility_zurich.db`
+
+| Table | Records | Primary key |
+|---|---:|---|
+| stations | 29 | FK_STANDORT |
+| weather_hourly | 17,544 | hour_utc |
+| traffic_hourly | 436,563 | FK_STANDORT, hour_utc |
+
+Foreign keys link hourly traffic observations to the
+corresponding stations and weather records.
+
+We executed SQL queries from Python and compared the results
+with pandas calculations to verify data consistency.
 
 ## Analytical Approach
 
@@ -127,35 +159,59 @@ A chronological validation approach is planned, using earlier observations for m
 
 ## Data Quality
 
-Initial quality checks were conducted during data collection.
+We assessed data quality during collection and preparation.
 
 | Quality indicator | Result |
-|---|---|
+|---|---:|
 | Unique counting stations | 29 |
 | Successfully matched station IDs | 29 of 29 |
 | Missing station coordinates | 0 |
-| Station IDs with inconsistent coordinates | 0 |
 | Missing correction factors | 0 |
 | Station-year combinations outside validity periods | 0 |
-| Missing hourly weather timestamps | 0 |
-| Duplicate weather timestamps | 0 |
 | Missing weather measurements | 0 |
+| Duplicate weather timestamps | 0 |
+| Excluded observations during data cleaning | 465 |
+| Observations lost during integration | 0 |
+| Database foreign key violations | 0 |
 
-The initial assessment identified differences in measurement
-coverage between counting stations.
+### Station Selection
 
-Two pedestrian stations showed annual coverage above 99%
-in both years. The third station, Dammweg, showed considerably
-lower coverage, particularly in 2025.
+We initially selected stations with at least 95% measurement
+coverage in both study years.
 
-Repeated local timestamps were identified during the autumn
-daylight saving time transitions.
+A subsequent analysis of unusually frequent zero counts
+identified potential measurement problems at several
+stations, particularly at Limmatquai and Tannenrauchstrasse.
 
-These findings will be considered during data preparation
-and model specification.
+We reassessed annual coverage by temporarily excluding
+flagged measurement days.
 
-Missing measurements will not automatically be interpreted
-as zero traffic.
+| Transport mode | Available stations | Initial selection | Final selection |
+|---|---:|---:|---:|
+| Bicycle | 26 | 16 | 15 |
+| Pedestrian | 3 | 2 | 1 |
+| Total | 29 | 18 | 16 |
+
+The final analytical sample contains 280,118 hourly
+observations and 19,544,663 recorded passages.
+
+The complete dataset remains available for supplementary
+analyses.
+
+### Limitations
+
+Pedestrian traffic in the final sample is represented by
+a single counting station at Cassiopeiasteg. This limits
+the geographical interpretation of the results.
+
+All counting stations share the same weather reference
+location. Local weather conditions may vary across Zurich.
+
+The recorded traffic volumes represent passages rather
+than unique individuals.
+
+We plan to assess the sensitivity of the results to station
+selection and unusual measurement periods.
 
 ## Repository Structure
 
@@ -231,21 +287,60 @@ of the filename in the notebook.
 
 ### Notebook Execution
 
-Select the Python kernel and execute the notebook cells
-in their original order, starting with
-`01_data_collection.ipynb`.
+Run the notebooks in numerical order using the Python
+environment specified in `requirements.txt`.
 
-The notebooks are designed to follow the numerical order
-of the data pipeline.
+1. Run `01_data_collection.ipynb` to retrieve and validate
+   the original datasets. The station metadata ZIP archive
+   must be available in `data/raw/`.
+2. Run `02_data_preparation.ipynb` to prepare the data,
+   create the SQLite database and export the analytical
+   datasets.
+3. Use `03_eda.ipynb` for exploratory data analysis.
+4. Use `04_modelling.ipynb` for statistical modelling
+   and model evaluation.
+
+Each notebook should be executed from the first cell
+using a fresh kernel.
+
+The data preparation notebook uses the files generated
+by `01_data_collection.ipynb` and the manually downloaded
+station metadata archive.
+
+### Prepared Datasets
+
+The following files are generated in `data/processed/`.
+
+| File | Observations | Purpose |
+|---|---:|---|
+| mobility_weather_main.parquet | 280,118 | Main analysis and modelling |
+| mobility_weather_complete.parquet | 436,563 | Supplementary analyses and sensitivity checks |
+
+Both datasets contain 27 variables. A detailed data dictionary
+is provided in Section 9 of `02_data_preparation.ipynb`.
+
+The main variables for subsequent analysis are:
+
+| Variable | Purpose |
+|---|---|
+| traffic_count | Recorded hourly traffic volume |
+| transport_mode | Bicycle or Pedestrian |
+| temperature_2m | Air temperature in °C |
+| precipitation | Hourly precipitation in mm |
+| wind_speed_10m | Wind speed in km/h |
+| has_precipitation | Indicator for precipitation |
+| hour_of_week | Weekly traffic patterns |
+| month | Seasonal patterns |
+| FK_STANDORT | Counting station identifier |
+| flagged_day | Identification of unusual measurement days |
 
 ### Data Storage
 
-Raw and processed datasets are excluded from the public
-GitHub repository.
+Raw data, processed datasets and the SQLite database are
+stored separately from the source code.
 
-Original datasets are preserved separately from processed
-data. The datasets used for the final analysis will be
-included in the Moodle submission materials.
+The datasets used for the analysis will be included in
+the project submission materials to support reproducibility.
 
 ## AI Usage
 
@@ -271,20 +366,25 @@ The documentation includes:
 
 - Project concept and research question
 - Repository and Python environment setup
-- Collection of traffic and weather data
-- Retrieval of counting station metadata
-- Initial data quality assessment
-- Validation of station identifiers and geographical coordinates
+- Traffic and weather data collection
+- Station metadata collection and validation
+- Data cleaning and hourly aggregation
+- Time zone alignment and data integration
+- Measurement quality assessment and station selection
+- SQLite database implementation
+- SQL queries and database validation
+- Export and validation of prepared datasets
 
 ### Next Steps
 
-- Data cleaning and hourly aggregation
-- Integration of traffic and weather data
-- Database implementation and SQL queries
-- Exploratory data analysis
-- Statistical analysis and regression modelling
-- Model evaluation and interpretation
-- Final presentation and project documentation
+- Descriptive statistics and exploratory data analysis
+- Data visualisation
+- Correlation analysis and statistical testing
+- Regression modelling
+- Model evaluation and sensitivity analysis
+- Interpretation of results and limitations
+- Final project documentation
+- Final presentation and video
 
 ## Disclaimer
 
