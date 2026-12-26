@@ -16,7 +16,7 @@ For each relevant use of AI, the following aspects are documented:
 - limitations
 - incorrect or unsuccessful suggestions
 
-AI-generated content is not accepted without review. All important analytical decisions, code outputs, interpretations and conclusions are manually checked by the project team.
+AI-generated content is not accepted without review. The project team is responsible for checking analytical decisions, code outputs and conclusions. For the exploratory analysis, the Human Validation column lists checks to complete before submission.
 
 ---
 
@@ -24,7 +24,7 @@ AI-generated content is not accepted without review. All important analytical de
 
 | Phase | Tool | Purpose | AI Support | Human Validation | Advantages | Limitations / Problems |
 |---|---|---|---|---|---|---|
-| Project concept | ChatGPT | Support in structuring the project concept | Helped structure the research question, study design, methodology and presentation content | Content was reviewed and adjusted by the project team based on the project requirements | Faster structuring and formulation of the project concept | Suggestions required manual verification and adaptation to the module requirements |
+| Project concept | ChatGPT | Support in structuring the project concept | Helped structure the research question, study design, methodology and presentation content | Content was reviewed and adjusted by the project team based on the project requirements | Faster structuring and formulation of the project concept | Suggestions required manual verification and adaptation to the project requirements |
 | Repository setup | ChatGPT | Support in creating a reproducible project structure | Suggested folder structure, notebook structure, `.gitignore`, dependencies and README structure | Commands and files were executed and checked manually in GitHub Codespaces | Reduced setup time and supported consistent documentation | Some terminal commands required manual correction because multiline input was not entered correctly |
 | Environment setup | ChatGPT | Support in defining the Python environment | Suggested relevant Python packages for data collection, preparation, EDA and modelling | Package installation and imports were tested manually in the Codespace | Helped create a reproducible environment | Package compatibility still required technical verification |
 | Documentation | ChatGPT | Support in preparing project documentation | Helped structure the README and AI usage documentation | All project-specific information was manually reviewed | Improved consistency and completeness of documentation | AI-generated wording may require simplification or project-specific adjustment |
@@ -38,6 +38,11 @@ AI-generated content is not accepted without review. All important analytical de
 | Database implementation | ChatGPT | Create a relational SQLite database and execute SQL queries from Python | Assisted with table design, primary and foreign keys, data insertion and SQL queries | We checked the database in SQLiteStudio and compared SQL results with pandas calculations | Helped identify inconsistencies and verify database integrity | Correct SQL results alone could not establish the reliability of the underlying measurements |
 | Extended data quality assessment | ChatGPT | Investigate unusual traffic counts and review station selection | Suggested examining zero counts, consecutive unusual days and revised station coverage | We examined the original 15-minute measurements and compared the initial and revised samples | Helped identify potentially unreliable measurement periods | The initial coverage criterion alone was insufficient to identify unusual measurement patterns |
 | Code review and data export | ChatGPT | Simplify notebook code and validate exported datasets | Assisted with reducing repetitive code, revising explanations and implementing Parquet export checks | We restarted the kernel, executed all 43 code cells and verified the exported values and data types | Improved readability and reproducibility | Code changes required a complete test run to verify that the results remained consistent |
+| Exploratory analysis | ChatGPT | Describe traffic and weather | Structured the analysis, wrote and ran Python code, and drafted interpretations | Check sample sizes and selected summary statistics against the prepared data | Separated station-hours from unique weather hours | Counting weather values once per station would give some hours more weight |
+| Visualisation | ChatGPT | Show distributions and daily patterns | Created plots and added captions | Check axes, units and sample sizes | Density plots and hexagonal bins made patterns easier to see | Sampled scatterplots can miss rare observations |
+| Correlation analysis | ChatGPT | Measure weather associations | Calculated Pearson and Spearman correlations and nominal Pearson p-values | Recalculate selected coefficients and assess the test assumptions | Made it easier to compare signs and magnitudes | Shared weather and repeated measurements limit the interpretation of p-values |
+| Comparison of transport modes | ChatGPT | Compare wet and dry hours | Matched hours across stations and calculated relative differences | Check the common hours and the weight given to each station | Prevented busy sites from dominating the average percentage difference | Restricting the sample to shared hours excludes some observations |
+| Sensitivity analysis | ChatGPT | Assess the influence of measurement quality and location | Repeated calculations without flagged days, capped high counts and compared two pedestrian sites | Verify the comparison period and the wet and dry means at both sites | Showed how the choice of location affects the conclusion | The second pedestrian site covers only part of 2024 in this comparison |
 
 ---
 
@@ -45,14 +50,12 @@ AI-generated content is not accepted without review. All important analytical de
 
 For the remaining project phases, we may use AI to support:
 
-- exploratory data analysis and visualisation
-- correlation analysis and statistical testing
 - regression modelling and model evaluation
 - interpretation of results and limitations
 - preparation of the final presentation and video
 
 We will review the generated suggestions and compare them
-with our own calculations and the methods covered in the module.
+with our own calculations and the underlying data.
 
 ---
 
@@ -127,3 +130,28 @@ reliable data. AI helped us develop additional checks,
 but we had to assess the findings in the context of our
 research question and discuss the consequences of excluding
 individual stations.
+
+### Reflection on Exploratory Data Analysis
+
+ChatGPT helped us write and run Python code.
+It also suggested how to interpret the results.
+Two examples show why those interpretations need careful checking.
+
+All six Pearson tests returned nominal p-values below 0.001.
+Yet the correlation between wind speed and bicycle counts was only 0.016.
+A small p-value tells us little about the size of an association.
+Consecutive hours may also be correlated.
+Stations share the same weather data.
+The standard tests may therefore underestimate uncertainty.
+
+The choice of pedestrian station also changed the interpretation.
+We compared 5,830 shared hours from February to September 2024.
+During wet hours, mean counts were 47.1% lower at Cassiopeiasteg
+and 4.5% lower at Limmatquai than during dry hours.
+The average decrease across bicycle stations was 27.3%.
+
+Using Cassiopeiasteg alone could lead us to conclude that walking
+is more sensitive to precipitation than cycling.
+Using Limmatquai alone would suggest the opposite.
+We therefore report the pedestrian results by location.
+We cannot generalise them to all of Zurich.
