@@ -18,6 +18,10 @@ The analysis focuses on whether these relationships differ between cycling and w
 
 **How are temperature, precipitation and wind speed associated with bicycle and pedestrian traffic volumes in Zurich, and how do these associations differ between the two modes of active mobility?**
 
+### Secondary Research Question
+
+Does adding observed weather improve predictions for later hours at the same stations compared with a model using only station and calendar information?
+
 ## Study Design
 
 - Location: City of Zurich
@@ -164,8 +168,8 @@ for modelling from the exploratory analysis.
 |---|---|
 | Outcome | Recorded passages per station-hour |
 | Baseline controls | Counting station, hour of week, month, year and public holidays in the canton of Zurich |
-| Mode-specific controls | Separate hour-of-week, month and year patterns for pedestrian traffic |
-| Weather variables | Temperature, wet vs. dry hour, precipitation amount during wet hours, wind speed |
+| Mode-specific controls | Separate hour-of-week, month, year and public holiday effects for pedestrian traffic |
+| Weather variables | Temperature, precipitation indicator, precipitation amount centred at 1 mm in wet hours (zero in dry hours), wind speed |
 | Mode comparison | Interactions between each weather variable and pedestrian mode |
 | Uncertainty | Standard errors clustered by local date |
 
@@ -177,8 +181,8 @@ and separately for both modes.
 
 **Interpretation.** After the evaluation, the weather model is
 re-estimated on the full study period. We report incidence rate
-ratios (IRRs) with 95% confidence intervals per +5 °C, wet vs.
-dry hour, +1 mm of precipitation and +10 km/h of wind speed,
+ratios (IRRs) with 95% confidence intervals for +5 °C, 1 mm in an hour
+versus a dry hour, an additional 1 mm within wet hours and +10 km/h of wind speed,
 together with the pedestrian-to-bicycle ratio of rate ratios.
 
 **Robustness checks.**
@@ -187,18 +191,43 @@ together with the pedestrian-to-bicycle ratio of rate ratios.
 - Negative binomial model for overdispersed counts
 - Original specification with a shared calendar profile
 - Temperature and wind classes to check the linear terms
-- Second pedestrian site (Limmatquai) for the shared hours
+- Second pedestrian site (Limmatquai) for the same 5,830 unflagged hours used in Notebook 3, with counts at both pedestrian sites and all 15 bicycle stations
   from February to September 2024
 
-The conclusions in Section 9 of the notebook are generated
-from the estimated results and compare them with the
-expectations from the exploratory analysis.
+Section 9 discusses the estimates in light of the exploratory analysis.
 
 The main sample contains only one pedestrian station
 (Cassiopeiasteg). Pedestrian estimates therefore describe that
 location and cannot be generalised to Zurich as a whole. The
 Limmatquai check shows which mode differences hold at a second
 pedestrian site.
+
+### Key Findings
+
+The main model covers 280,118 station-hours in 2024–2025. The table
+shows estimated changes in hourly passages after accounting for station,
+calendar patterns and the other weather variables.
+
+| Weather comparison | 15 bicycle stations | Cassiopeiasteg (pedestrians) |
+|---|---:|---:|
+| Temperature +5 °C | +14.5% | +18.4% |
+| 1 mm of precipitation in an hour vs. a dry hour | −24.4% | −50.2% |
+| An additional 1 mm within wet hours | −7.2% | −20.7% |
+| Wind speed +10 km/h | −5.5% | −6.4% |
+
+Notebook 3 averages across all wet hours. The adjusted comparison above
+uses a specific amount of precipitation (1 mm). The larger reduction at
+Cassiopeiasteg is location-specific. At Limmatquai, the reduction was
+smaller than at the bicycle stations during the shared period.
+
+The temperature difference between modes was sensitive to how we
+estimated uncertainty. With standard errors clustered by week, the
+95% confidence interval for the ratio of rate ratios included 1.
+Wind showed no clear difference between modes in the main model.
+
+Adding observed weather reduced mean Poisson deviance on the final
+20% of hours by 18.3% for cycling and 17.3% for pedestrians at
+Cassiopeiasteg. Overall test R² rose from 0.796 to 0.837.
 
 ## Data Quality
 
