@@ -16,7 +16,7 @@ For each relevant use of AI, the following aspects are documented:
 - limitations
 - incorrect or unsuccessful suggestions
 
-AI-generated content is not accepted without review. The project team is responsible for checking analytical decisions, code outputs and conclusions. For the exploratory analysis, the Human Validation column lists checks to complete before submission.
+AI-generated content is not accepted without review. The project team is responsible for checking analytical decisions, code outputs and conclusions. For the exploratory analysis and regression modelling, the Human Validation column lists checks to complete before submission.
 
 ---
 
@@ -43,19 +43,9 @@ AI-generated content is not accepted without review. The project team is respons
 | Correlation analysis | ChatGPT | Measure weather associations | Calculated Pearson and Spearman correlations and nominal Pearson p-values | Recalculate selected coefficients and assess the test assumptions | Made it easier to compare signs and magnitudes | Shared weather and repeated measurements limit the interpretation of p-values |
 | Comparison of transport modes | ChatGPT | Compare wet and dry hours | Matched hours across stations and calculated relative differences | Check the common hours and the weight given to each station | Prevented busy sites from dominating the average percentage difference | Restricting the sample to shared hours excludes some observations |
 | Sensitivity analysis | ChatGPT | Assess the influence of measurement quality and location | Repeated calculations without flagged days, capped high counts and compared two pedestrian sites | Verify the comparison period and the wet and dry means at both sites | Showed how the choice of location affects the conclusion | The second pedestrian site covers only part of 2024 in this comparison |
-
----
-
-## Planned Future AI Use
-
-For the remaining project phases, we may use AI to support:
-
-- regression modelling and model evaluation
-- interpretation of results and limitations
-- preparation of the final presentation and video
-
-We will review the generated suggestions and compare them
-with our own calculations and the underlying data.
+| Regression modelling and evaluation | Claude Opus 5.5 | Compare calendar and weather models | Assisted with model revisions, chronological evaluation and robustness checks | Verify the time split and compare test scores by mode | Helped assess the contribution of weather | The test covers existing stations and uses observed weather |
+| Code simplification and validation | ChatGPT (Codex) | Make Notebook 4 easier to follow | Simplified formulas and plots, reran the notebook and compared all 13 result tables | Check the formulas and reproduce selected estimates | All 13 tables retained the same values | Matching outputs cannot rule out errors shared by both versions |
+| Interpretation of results | ChatGPT (Codex) | Explain precipitation and site differences | Centred wet-hour precipitation at 1 mm, aligned the 5,830 shared hours and drafted the conclusions | Check the 1 mm comparison and both site estimates against the model output | Clarified how the results differ from Notebook 3 | The original indicator alone did not measure the average wet–dry difference |
 
 ---
 
@@ -155,3 +145,28 @@ is more sensitive to precipitation than cycling.
 Using Limmatquai alone would suggest the opposite.
 We therefore report the pedestrian results by location.
 We cannot generalise them to all of Zurich.
+
+### Reflection on Regression Modelling
+
+AI helped us write and simplify the regression code in Notebook 4
+and draft the conclusions. One issue became clear when we looked
+at how the model represented precipitation.
+
+The first draft described the wet-hour coefficient as the average
+difference between wet and dry hours. The model also included the
+amount of precipitation, so the coefficient compared a dry hour
+with a hypothetical wet hour at 0 mm. By definition, every wet hour
+in our data had more than 0 mm of precipitation.
+
+We therefore centred the amount at 1 mm within wet hours. This gave
+us a concrete comparison with a dry hour. Holding the other predictors
+constant, the model estimated 24.4% fewer bicycle passages and 50.2%
+fewer pedestrian passages at Cassiopeiasteg. Notebook 3 addressed a
+different question by comparing all wet hours with all dry hours.
+
+After AI helped simplify the code, all 13 result tables showed the
+same values as before the simplification. This check confirmed that
+the reported results were unchanged. It could not tell us whether
+we had interpreted each coefficient correctly. The precipitation
+example showed why we also need to check the wording of each
+conclusion against the way we defined the model variables.

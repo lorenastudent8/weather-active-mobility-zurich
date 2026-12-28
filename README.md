@@ -467,13 +467,13 @@ The documentation includes:
 - Comparison of transport modes and sensitivity checks
 - Regression modelling with chronological model evaluation
 - Robustness checks and comparison with a second pedestrian site
-- Generated interpretation of the model results
+- Interpretation and critical discussion of the model results
 
 ### Next Steps
 
-- Review and finalise the interpretation of the model results
-- Final project documentation
-- Final presentation and video
+- Complete the manual checks listed in the AI usage log
+- Finalise the project documentation
+- Prepare the final presentation and video
 
 ## Disclaimer
 
