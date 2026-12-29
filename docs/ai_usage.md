@@ -38,12 +38,12 @@ AI-generated content is not accepted without review. The project team is respons
 | Database implementation | ChatGPT | Create a relational SQLite database and execute SQL queries from Python | Assisted with table design, primary and foreign keys, data insertion and SQL queries | We checked the database in SQLiteStudio and compared SQL results with pandas calculations | Helped identify inconsistencies and verify database integrity | Correct SQL results alone could not establish the reliability of the underlying measurements |
 | Extended data quality assessment | ChatGPT | Investigate unusual traffic counts and review station selection | Suggested examining zero counts, consecutive unusual days and revised station coverage | We examined the original 15-minute measurements and compared the initial and revised samples | Helped identify potentially unreliable measurement periods | The initial coverage criterion alone was insufficient to identify unusual measurement patterns |
 | Code review and data export | ChatGPT | Simplify notebook code and validate exported datasets | Assisted with reducing repetitive code, revising explanations and implementing Parquet export checks | We restarted the kernel, executed all 43 code cells and verified the exported values and data types | Improved readability and reproducibility | Code changes required a complete test run to verify that the results remained consistent |
-| Exploratory analysis | ChatGPT | Describe traffic and weather | Structured the analysis, wrote and ran Python code, and drafted interpretations | Check sample sizes and selected summary statistics against the prepared data | Separated station-hours from unique weather hours | Counting weather values once per station would give some hours more weight |
-| Visualisation | ChatGPT | Show distributions and daily patterns | Created plots and added captions | Check axes, units and sample sizes | Density plots and hexagonal bins made patterns easier to see | Sampled scatterplots can miss rare observations |
-| Correlation analysis | ChatGPT | Measure weather associations | Calculated Pearson and Spearman correlations and nominal Pearson p-values | Recalculate selected coefficients and assess the test assumptions | Made it easier to compare signs and magnitudes | Shared weather and repeated measurements limit the interpretation of p-values |
-| Geographical analysis | ChatGPT | Link stations to statistical neighbourhoods | Retrieved boundary data, implemented the spatial join and created station maps | Check selected station locations and compare map values with the tables | Showed which neighbourhoods the sample covers | The initial download returned HTML. The city’s Web Feature Service supplied GeoJSON. Seven geometries needed repair. |
-| Comparison of transport modes | ChatGPT | Compare wet and dry hours | Matched hours across stations and calculated relative differences | Check the common hours and the weight given to each station | Prevented busy sites from dominating the average percentage difference | Restricting the sample to shared hours excludes some observations |
-| Sensitivity analysis | ChatGPT | Assess the influence of measurement quality and location | Repeated calculations without flagged days, capped high counts and compared two pedestrian sites | Verify the comparison period and the wet and dry means at both sites | Showed how the choice of location affects the conclusion | The second pedestrian site covers only part of 2024 in this comparison |
+| Exploratory analysis | ChatGPT (Codex) | Describe traffic and weather | Structured the analysis, wrote and ran Python code, and drafted interpretations | Check sample sizes and selected summary statistics against the prepared data | Separated station-hours from unique weather hours | Counting weather values once per station would give some hours more weight |
+| Visualisation | ChatGPT (Codex) | Show distributions and daily patterns | Created plots and added captions | Check axes, units and sample sizes | Density plots and hexagonal bins made patterns easier to see | Sampled scatterplots can miss rare observations |
+| Correlation analysis | ChatGPT (Codex) | Measure weather associations | Calculated Pearson and Spearman correlations and nominal Pearson p-values | Recalculate selected coefficients and assess the test assumptions | Made it easier to compare signs and magnitudes | Shared weather and repeated measurements limit the interpretation of p-values |
+| Geographical analysis | ChatGPT (Codex) | Link stations to statistical neighbourhoods | Retrieved boundary data, implemented the spatial join and created station maps | Check selected station locations and compare map values with the tables | Showed which neighbourhoods the sample covers | The initial download returned HTML. The city’s Web Feature Service supplied GeoJSON. Seven geometries needed repair. |
+| Comparison of transport modes | ChatGPT (Codex) | Compare wet and dry hours | Matched hours across stations and calculated relative differences | Check the common hours and the weight given to each station | Prevented busy sites from dominating the average percentage difference | Restricting the sample to shared hours excludes some observations |
+| Sensitivity analysis | ChatGPT (Codex) | Assess the influence of measurement quality and location | Repeated calculations without flagged days, capped high counts and compared two pedestrian sites | Verify the comparison period and the wet and dry means at both sites | Showed how the choice of location affects the conclusion | The second pedestrian site covers only part of 2024 in this comparison |
 | Regression modelling and evaluation | Claude Opus 5.5 | Compare calendar and weather models | Assisted with model revisions, chronological evaluation and robustness checks | Verify the time split and compare test scores by mode | Helped assess the contribution of weather | The test covers existing stations and uses observed weather |
 | Code simplification and validation | ChatGPT (Codex) | Make Notebook 4 easier to follow | Simplified formulas and plots, reran the notebook and compared all 13 result tables | Check the formulas and reproduce selected estimates | All 13 tables retained the same values | Matching outputs cannot rule out errors shared by both versions |
 | Interpretation of results | ChatGPT (Codex) | Explain precipitation and site differences | Centred wet-hour precipitation at 1 mm, aligned the 5,830 shared hours and drafted the conclusions | Check the 1 mm comparison and both site estimates against the model output | Clarified how the results differ from Notebook 3 | The original indicator alone did not measure the average wet–dry difference |
@@ -124,9 +124,9 @@ individual stations.
 
 ### Reflection on Exploratory Data Analysis
 
-ChatGPT helped us write and run Python code.
+ChatGPT (Codex) helped us write and run Python code.
 It also suggested how to interpret the results.
-Two examples show why those interpretations need careful checking.
+We had to check both the interpretations and the data behind the maps.
 
 All six Pearson tests returned nominal p-values below 0.001.
 Yet the correlation between wind speed and bicycle counts was only 0.016.
@@ -147,15 +147,12 @@ Using Limmatquai alone would suggest the opposite.
 We therefore report the pedestrian results by location.
 We cannot generalise them to all of Zurich.
 
-### Reflection on Geographical Analysis
-
+The location comparison also highlighted the need to check the map data.
 The first download returned an HTML page instead of neighbourhood boundaries.
 We retrieved the GeoJSON file through the city's Web Feature Service.
-Seven neighbourhood geometries needed repair. We checked whether the
-repairs changed any station assignments. All 29 stations matched the
-same neighbourhoods before and after the repairs.
-
-This check helped us verify the data behind the maps.
+Seven neighbourhood geometries needed repair.
+We compared the station assignments before and after the repairs.
+All 29 stations remained in the same neighbourhoods.
 
 ### Reflection on Regression Modelling
 
