@@ -41,6 +41,7 @@ AI-generated content is not accepted without review. The project team is respons
 | Exploratory analysis | ChatGPT | Describe traffic and weather | Structured the analysis, wrote and ran Python code, and drafted interpretations | Check sample sizes and selected summary statistics against the prepared data | Separated station-hours from unique weather hours | Counting weather values once per station would give some hours more weight |
 | Visualisation | ChatGPT | Show distributions and daily patterns | Created plots and added captions | Check axes, units and sample sizes | Density plots and hexagonal bins made patterns easier to see | Sampled scatterplots can miss rare observations |
 | Correlation analysis | ChatGPT | Measure weather associations | Calculated Pearson and Spearman correlations and nominal Pearson p-values | Recalculate selected coefficients and assess the test assumptions | Made it easier to compare signs and magnitudes | Shared weather and repeated measurements limit the interpretation of p-values |
+| Geographical analysis | ChatGPT | Link stations to statistical neighbourhoods | Retrieved boundary data, implemented the spatial join and created station maps | Check selected station locations and compare map values with the tables | Showed which neighbourhoods the sample covers | The initial download returned HTML. The city’s Web Feature Service supplied GeoJSON. Seven geometries needed repair. |
 | Comparison of transport modes | ChatGPT | Compare wet and dry hours | Matched hours across stations and calculated relative differences | Check the common hours and the weight given to each station | Prevented busy sites from dominating the average percentage difference | Restricting the sample to shared hours excludes some observations |
 | Sensitivity analysis | ChatGPT | Assess the influence of measurement quality and location | Repeated calculations without flagged days, capped high counts and compared two pedestrian sites | Verify the comparison period and the wet and dry means at both sites | Showed how the choice of location affects the conclusion | The second pedestrian site covers only part of 2024 in this comparison |
 | Regression modelling and evaluation | Claude Opus 5.5 | Compare calendar and weather models | Assisted with model revisions, chronological evaluation and robustness checks | Verify the time split and compare test scores by mode | Helped assess the contribution of weather | The test covers existing stations and uses observed weather |
@@ -145,6 +146,16 @@ is more sensitive to precipitation than cycling.
 Using Limmatquai alone would suggest the opposite.
 We therefore report the pedestrian results by location.
 We cannot generalise them to all of Zurich.
+
+### Reflection on Geographical Analysis
+
+The first download returned an HTML page instead of neighbourhood boundaries.
+We retrieved the GeoJSON file through the city's Web Feature Service.
+Seven neighbourhood geometries needed repair. We checked whether the
+repairs changed any station assignments. All 29 stations matched the
+same neighbourhoods before and after the repairs.
+
+This check helped us verify the data behind the maps.
 
 ### Reflection on Regression Modelling
 
